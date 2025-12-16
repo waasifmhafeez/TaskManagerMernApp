@@ -15,6 +15,8 @@ A full-stack task management application with Role-Based Access Control (RBAC) b
 - Create, read, update, and delete tasks
 - Task assignment (Managers/Admins only)
 - File attachments support via Cloudinary (images, PDFs, documents)
+- Upload up to 5 files per task (10MB each)
+- Direct Cloudinary URLs for file access
 - Filter tasks by:
   - Status (Pending, In Progress, Completed)
   - Priority (Low, Medium, High)
@@ -24,7 +26,7 @@ A full-stack task management application with Role-Based Access Control (RBAC) b
   - Assigned user
   - Status and priority
   - Due date
-  - Attachments
+  - Attachments (with download links)
 
 ### User Management (Admin Only)
 - View all users
@@ -103,7 +105,8 @@ rbac/
 - **React Router DOM** - Routing
 - **Axios** - HTTP client
 - **Tailwind CSS** - Utility-first CSS framework
-- **Context API** - State management
+- **Redux Toolkit** - State management
+- **React Redux** - Redux bindings for React
 
 ## 📦 Installation and Setup
 
@@ -271,16 +274,20 @@ Content-Type: application/json
 }
 ```
 
-#### Download Attachment
+#### Get Attachment URL (redirects to Cloudinary)
 ```http
-GET /api/tasks/:id/attachments/:filename
+GET /api/tasks/:id/attachments/:publicId
 Authorization: Bearer <token>
+
+Note: Returns redirect to Cloudinary URL. Files are directly accessible via Cloudinary.
 ```
 
-#### Delete Attachment
+#### Delete Attachment (from Cloudinary)
 ```http
-DELETE /api/tasks/:id/attachments/:filename
+DELETE /api/tasks/:id/attachments/:publicId
 Authorization: Bearer <token>
+
+Note: Deletes file from both Cloudinary and database
 ```
 
 ### User Management Endpoints (Admin Only)
@@ -430,6 +437,8 @@ A complete Postman collection is included in the repository (`postman_collection
 - Role-based access control middleware
 - Input validation and sanitization
 - File upload validation (type and size)
+- Support for images (JPEG, PNG, GIF, WebP, SVG, BMP)
+- Support for documents (PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, CSV, RTF, ZIP, RAR, ODT, ODS, ODP)
 - CORS configuration
 - Environment variables for sensitive data
 - Protected routes on frontend

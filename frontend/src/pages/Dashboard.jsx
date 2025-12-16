@@ -1,88 +1,59 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { tasksAPI } from '../services/api';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { logout } from '../store/slices/authSlice';
+import { 
+  fetchTasks, 
+  createTask, 
+  updateTask, 
+  deleteTask,
+  setFilters,
+  clearFilters 
+} from '../store/slices/tasksSlice';
 import TaskCard from '../components/TaskCard';
 import TaskForm from '../components/TaskForm';
 import './Dashboard.css';
 
 const Dashboard = () => {
-  const { user, logout } = useAuth();
-  const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
+  const { tasks, loading, filters } = useAppSelector((state) => state.tasks);
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [users, setUsers] = useState([]);
-  const [filters, setFilters] = useState({
-    status: '',
-    priority: '',
-    assignedTo: ''
-  });
 
   useEffect(() => {
-    fetchTasks();
+    dispatch(fetchTasks(filters));
+  }, [dispatch, filters]);
+
+  useEffect(() => {
+    // Extract unique users from tasks for assignment dropdown
     if (user?.role === 'Admin' || user?.role === 'Manager') {
-      fetchUsers();
+      const uniqueUsers = new Map();
+      tasks.forEach(task => {
+        if (task.assignedTo) {
+          uniqueUsers.set(task.assignedTo._id, task.assignedTo);
+        }
+      });
+      setUsers(Array.from(uniqueUsers.values()));
     }
-  }, [user, filters]);
-
-  const fetchTasks = async () => {
-    try {
-      setLoading(true);
-      const response = await tasksAPI.getAll(filters);
-      if (response.data.success) {
-        setTasks(response.data.data.tasks);
-      }
-    } catch (error) {
-      console.error('Error fetching tasks:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchUsers = async () => {
-    // For now, we'll get users from tasks
-    // In a real app, you'd have a separate users endpoint
-    try {
-      const allTasksResponse = await tasksAPI.getAll({});
-      if (allTasksResponse.data.success) {
-        const allTasks = allTasksResponse.data.data.tasks;
-        const uniqueUsers = new Map();
-        allTasks.forEach(task => {
-          if (task.assignedTo) {
-            uniqueUsers.set(task.assignedTo._id, task.assignedTo);
-          }
-        });
-        setUsers(Array.from(uniqueUsers.values()));
-      }
-    } catch (error) {
-      console.error('Error fetching users:', error);
-    }
-  };
+  }, [tasks, user]);
 
   const handleCreateTask = async (taskData, files = []) => {
-    try {
-      const response = await tasksAPI.create(taskData, files);
-      if (response.data.success) {
-        setShowTaskForm(false);
-        fetchTasks();
-      }
-    } catch (error) {
-      console.error('Error creating task:', error);
-      alert(error.response?.data?.message || 'Failed to create task');
+    const result = await dispatch(createTask({ taskData, files }));
+    if (createTask.fulfilled.match(result)) {
+      setShowTaskForm(false);
+    } else {
+      alert(result.payload || 'Failed to create task');
     }
   };
 
   const handleUpdateTask = async (taskData, files = []) => {
-    try {
-      const response = await tasksAPI.update(editingTask._id, taskData, files);
-      if (response.data.success) {
-        setEditingTask(null);
-        setShowTaskForm(false);
-        fetchTasks();
-      }
-    } catch (error) {
-      console.error('Error updating task:', error);
-      alert(error.response?.data?.message || 'Failed to update task');
+    const result = await dispatch(updateTask({ taskId: editingTask._id, taskData, files }));
+    if (updateTask.fulfilled.match(result)) {
+      setEditingTask(null);
+      setShowTaskForm(false);
+    } else {
+      alert(result.payload || 'Failed to update task');
     }
   };
 
@@ -90,15 +61,9 @@ const Dashboard = () => {
     if (!window.confirm('Are you sure you want to delete this task?')) {
       return;
     }
-
-    try {
-      const response = await tasksAPI.delete(taskId);
-      if (response.data.success) {
-        fetchTasks();
-      }
-    } catch (error) {
-      console.error('Error deleting task:', error);
-      alert(error.response?.data?.message || 'Failed to delete task');
+    const result = await dispatch(deleteTask(taskId));
+    if (deleteTask.rejected.match(result)) {
+      alert(result.payload || 'Failed to delete task');
     }
   };
 
@@ -108,18 +73,11 @@ const Dashboard = () => {
   };
 
   const handleFilterChange = (e) => {
-    setFilters({
-      ...filters,
-      [e.target.name]: e.target.value
-    });
+    dispatch(setFilters({ [e.target.name]: e.target.value }));
   };
 
-  const clearFilters = () => {
-    setFilters({
-      status: '',
-      priority: '',
-      assignedTo: ''
-    });
+  const handleClearFilters = () => {
+    dispatch(clearFilters());
   };
 
   const canEditTask = (task) => {
@@ -151,9 +109,9 @@ const Dashboard = () => {
               Admin Panel
             </a>
           )}
-          <button className="btn-logout" onClick={logout}>
-            Logout
-          </button>
+        <button className="btn-logout" onClick={() => dispatch(logout())}>
+          Logout
+        </button>
         </div>
       </header>
 
@@ -265,7 +223,7 @@ const Dashboard = () => {
               </select>
             )}
 
-            <button className="btn-clear-filters" onClick={clearFilters}>
+            <button className="btn-clear-filters" onClick={handleClearFilters}>
               Clear Filters
             </button>
           </div>

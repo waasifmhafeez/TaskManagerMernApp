@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { logout } from '../store/slices/authSlice';
 import { usersAPI } from '../services/api';
 import './AdminPanel.css';
 
 const AdminPanel = () => {
-  const { user, logout } = useAuth();
+  const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingUser, setEditingUser] = useState(null);
@@ -105,7 +107,7 @@ const AdminPanel = () => {
             Welcome, <strong>{user?.name}</strong> (Admin)
           </p>
         </div>
-        <button className="btn-logout" onClick={logout}>
+        <button className="btn-logout" onClick={() => dispatch(logout())}>
           Logout
         </button>
       </header>

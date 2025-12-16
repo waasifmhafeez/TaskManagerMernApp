@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { registerUser, clearError } from '../store/slices/authSlice';
 import './Auth.css';
 
 const Register = () => {
@@ -11,46 +12,56 @@ const Register = () => {
     confirmPassword: '',
     role: 'User'
   });
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [localError, setLocalError] = useState('');
 
-  const { register } = useAuth();
+  const dispatch = useAppDispatch();
+  const { loading, error, isAuthenticated } = useAppSelector((state) => state.auth);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/dashboard');
+    }
+  }, [isAuthenticated, navigate]);
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearError());
+    };
+  }, [dispatch]);
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
-    setError('');
+    setLocalError('');
+    if (error) {
+      dispatch(clearError());
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setLocalError('');
+    dispatch(clearError());
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+      setLocalError('Passwords do not match');
       return;
     }
 
     if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters');
+      setLocalError('Password must be at least 6 characters');
       return;
     }
 
-    setLoading(true);
-
     const { confirmPassword, ...userData } = formData;
-    const result = await register(userData);
-
-    if (result.success) {
+    const result = await dispatch(registerUser(userData));
+    
+    if (registerUser.fulfilled.match(result)) {
       navigate('/dashboard');
-    } else {
-      setError(result.message || 'Registration failed');
     }
-
-    setLoading(false);
   };
 
   return (
@@ -59,7 +70,7 @@ const Register = () => {
         <h2>Register</h2>
         <p className="auth-subtitle">Create a new account to get started.</p>
 
-        {error && <div className="error-message">{error}</div>}
+        {(error || localError) && <div className="error-message">{error || localError}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">

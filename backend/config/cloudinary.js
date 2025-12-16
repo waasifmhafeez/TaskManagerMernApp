@@ -12,17 +12,18 @@ const uploadToCloudinary = async (fileBuffer, originalName, mimetype) => {
   return new Promise((resolve, reject) => {
     const uploadOptions = {
       folder: 'taskmanager/attachments',
-      resource_type: 'auto', // Automatically detect resource type
+      resource_type: 'auto', // Automatically detect resource type (image, raw, video)
       public_id: `${Date.now()}-${Math.round(Math.random() * 1E9)}`,
       overwrite: false
     };
 
-    // Add image transformations for images
+    // Add image transformations for images only
     if (mimetype.startsWith('image/')) {
       uploadOptions.transformation = [
-        { width: 1000, height: 1000, crop: 'limit' }
+        { width: 1000, height: 1000, crop: 'limit', quality: 'auto' }
       ];
     }
+    // For non-images (documents, PDFs, etc.), Cloudinary will use 'raw' resource type automatically
 
     const uploadStream = cloudinary.uploader.upload_stream(
       uploadOptions,

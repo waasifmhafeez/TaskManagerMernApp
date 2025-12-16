@@ -52,8 +52,10 @@ Replace the placeholder values with your actual Cloudinary credentials.
 - Maximum file size: 10MB per file
 - Maximum files per task: 5 files
 - Supported formats:
-  - Images: JPEG, PNG, GIF, WebP
-  - Documents: PDF, DOC, DOCX, XLS, XLSX
+  - **Images**: JPEG, JPG, PNG, GIF, WebP, SVG, BMP
+  - **Documents**: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, CSV, RTF
+  - **Archives**: ZIP, RAR
+  - **OpenDocument**: ODT, ODS, ODP
 
 ## Storage Location
 

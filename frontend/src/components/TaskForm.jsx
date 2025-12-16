@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAppSelector } from '../store/hooks';
 import './TaskForm.css';
 
 const TaskForm = ({ task, users = [], onSubmit, onCancel, userRole }) => {
-  const { user } = useAuth();
+  const { user } = useAppSelector((state) => state.auth);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -179,7 +179,7 @@ const TaskForm = ({ task, users = [], onSubmit, onCancel, userRole }) => {
               name="attachments"
               multiple
               onChange={handleFileChange}
-              accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
+              accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.zip,.rar,.odt,.ods,.odp"
             />
             {selectedFiles.length > 0 && (
               <div className="selected-files">

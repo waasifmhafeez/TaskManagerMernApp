@@ -7,21 +7,43 @@ const storage = multer.memoryStorage();
 const fileFilter = (req, file, cb) => {
   // Allow images, PDFs, and common document types
   const allowedMimes = [
+    // Images
     'image/jpeg',
+    'image/jpg',
     'image/png',
     'image/gif',
     'image/webp',
+    'image/svg+xml',
+    'image/bmp',
+    // PDFs
     'application/pdf',
+    // Microsoft Word
     'application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    // Microsoft Excel
     'application/vnd.ms-excel',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    // Microsoft PowerPoint
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    // Text files
+    'text/plain',
+    'text/csv',
+    'text/rtf',
+    // Archives
+    'application/zip',
+    'application/x-zip-compressed',
+    'application/x-rar-compressed',
+    // Other common formats
+    'application/vnd.oasis.opendocument.text',
+    'application/vnd.oasis.opendocument.spreadsheet',
+    'application/vnd.oasis.opendocument.presentation'
   ];
 
   if (allowedMimes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Invalid file type. Only images, PDFs, and documents are allowed.'), false);
+    cb(new Error(`Invalid file type: ${file.mimetype}. Only images, PDFs, and documents are allowed.`), false);
   }
 };
 
